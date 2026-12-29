@@ -1,0 +1,53 @@
+﻿@page
+@model Akribis.Pages.NewsModel
+@{
+    ViewData["Title"] = "Новости";
+}
+
+<section class="page-hero reveal">
+    <div class="container">
+        <h1 class="page-hero__title">Новости клиники</h1>
+        <p class="page-hero__text">Обновления о новых услугах, врачах и акциях</p>
+    </div>
+</section>
+
+<section class="section reveal">
+    <div class="container">
+        @if (Model.Items.Any())
+        {
+            <div class="news-list">
+                @foreach (var n in Model.Items)
+                {
+                    <article class="news-item">
+                        <time class="news-item__date" datetime="@n.PublishedAt.ToString("s")">
+                            @n.PublishedAt.ToString("dd.MM.yyyy")
+                        </time>
+                        <h3 class="news-item__title">@n.Title</h3>
+                        <p class="news-item__body">@n.Body</p>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="account__empty">Пока новостей нет. Заходите позже.</p>
+        }
+    </div>
+</section>
+
+@* ============ JS: анимация появления ============ *@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            const io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            io.observe(el);
+        });
+    });
+</script>

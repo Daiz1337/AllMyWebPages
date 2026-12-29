@@ -1,0 +1,214 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Медицинский центр «Akribis»</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <header class="site-header" id="siteHeader">
+        @* ───── Основная строка: логотип + три кнопки + «Зарегистрироваться» ───── *@
+        <div class="container header__main">
+            <a href="/" class="header__brand" id="brandBlock">
+                <span class="header__brand-title">Akribis</span>
+                <span class="header__brand-sub">медицинский центр</span>
+            </a>
+
+            <nav class="header__nav" id="headerNav">
+                <a class="header__nav-link" href="/About">О нас</a>
+                <a class="header__nav-link" href="/News">Новости</a>
+                <a class="header__nav-link" href="/Booking">Онлайн-запись</a>
+                <a class="header__nav-link" href="/Services">Список услуг</a>
+                <a class="header__nav-link" href="/Doctors">Информация о врачах</a>
+            </nav>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="user-menu" id="userMenu">
+                    <button type="button" class="user-menu__toggle" id="userMenuToggle">
+                        <span class="user-menu__avatar">
+                            @(User.Identity.Name?.Substring(0, 1).ToUpper() ?? "?")
+                        </span>
+                        <span class="user-menu__name">@User.Identity.Name</span>
+                        <span class="user-menu__caret">▾</span>
+                    </button>
+
+                    <div class="user-menu__dropdown" id="userMenuDropdown">
+                        <a href="/Account" class="user-menu__item">Личный кабинет</a>
+                        <a href="/Booking" class="user-menu__item">Записаться к врачу</a>
+                        <form method="post" asp-page="/Logout" class="user-menu__form">
+                            <button type="submit" class="user-menu__item user-menu__item--logout">
+                                Выйти
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <a href="/Register" class="btn-register" id="registerBtn">Зарегистрироваться</a>
+            }
+        </div>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer__inner">
+
+            <div class="footer__col footer__col--brand">
+                <span class="footer__brand">Akribis</span>
+                <span class="footer__brand-sub">медицинский центр</span>
+                <p class="footer__text">
+                    Забота о вашем здоровье — наша миссия с 2010 года.
+                </p>
+            </div>
+
+            <div class="footer__col">
+                <h4 class="footer__title">Контакты</h4>
+                <p><a href="tel:+73832000000">+7 (383) 200-00-00</a></p>
+                <p><a href="mailto:info@akribis.ru">info@akribis.ru</a></p>
+                <p>г. Новосибирск, ул. Ленина, 25</p>
+            </div>
+
+            <div class="footer__col">
+                <h4 class="footer__title">Разделы</h4>
+                <p><a href="/About">О нас</a></p>
+                <p><a href="/News">Новости</a></p>
+                <p><a href="/Services">Услуги</a></p>
+                <p><a href="/Doctors">Врачи</a></p>
+            </div>
+
+            <div class="footer__col">
+                <h4 class="footer__title">Мы в соцсетях</h4>
+                <div class="footer__socials">
+                    <a href="#" class="footer__social">ВК</a>
+                    <a href="#" class="footer__social">TG</a>
+                    <a href="#" class="footer__social">WA</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer__bottom">
+            <div class="container footer__bottom-inner">
+                <span>© 2026 Медицинский центр «Akribis». Все права защищены.</span>
+                <span>Лицензия № ЛО-54-01-000000 от 01.01.2010</span>
+            </div>
+        </div>
+
+    </footer>
+
+    <!-- ============ Кнопка "На главную" ============ -->
+    <a href="/" class="back-home" id="backHomeBtn" aria-label="Вернуться на главную" title="На главную">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7"
+                  stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </a>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* ============ JS ДОПОЛНЕНИЕ К ШАПКЕ ============ *@
+    <script>
+            // 1. Скролл шапки
+            (function () {
+                const header = document.getElementById('siteHeader');
+                if (!header) return;
+
+                const SCROLL_THRESHOLD = 80;
+                let ticking = false;
+
+                function updateHeader() {
+                    if (window.scrollY > SCROLL_THRESHOLD) {
+                        header.classList.add('scrolled');
+                    } else {
+                        header.classList.remove('scrolled');
+                    }
+                    ticking = false;
+                }
+
+                window.addEventListener('scroll', function () {
+                    if (!ticking) {
+                        window.requestAnimationFrame(updateHeader);
+                        ticking = true;
+                    }
+                });
+            })();
+
+            // 2. Выпадающее меню пользователя
+            (function () {
+                const menu = document.getElementById('userMenu');
+                if (!menu) return;
+
+                const toggle = menu.querySelector('#userMenuToggle');
+                const dropdown = menu.querySelector('#userMenuDropdown');
+                if (!toggle || !dropdown) return;
+
+                toggle.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    menu.classList.toggle('open');
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (!menu.contains(e.target)) menu.classList.remove('open');
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') menu.classList.remove('open');
+                });
+            })();
+            // 3. Кнопка "На главную" — показывается синхронно с уходом логотипа
+            (function () {
+                const btn = document.getElementById('backHomeBtn');
+                if (!btn) return;
+
+                const SCROLL_THRESHOLD = 80;   // тот же порог, что у шапки
+                let ticking = false;
+
+                function update() {
+                    if (window.scrollY > SCROLL_THRESHOLD) {
+                        btn.classList.add('is-visible');
+                    } else {
+                        btn.classList.remove('is-visible');
+                    }
+                    ticking = false;
+                }
+
+                window.addEventListener('scroll', function () {
+                    if (!ticking) {
+                        window.requestAnimationFrame(update);
+                        ticking = true;
+                    }
+                });
+
+                // Если на главной — плавный скролл вместо перезагрузки
+                btn.addEventListener('click', function (e) {
+                    const isHome = window.location.pathname === '/' ||
+                                   window.location.pathname === '/Index';
+                    if (isHome) {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+
+                update();   // проверка при загрузке (если юзер уже проскроллил)
+            })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,131 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+@* ============ ПРИВЕТСТВИЕ ============ *@
+<section class="hero reveal">
+    <div class="container">
+        <h1 class="hero__title">Akribis — забота о вашем здоровье</h1>
+        <p class="hero__text">
+            Медицинский центр «Akribis» — это команда опытных врачей, современное
+            оборудование и внимательное отношение к каждому пациенту. Мы верим,
+            что медицина начинается с доверия.
+        </p>
+        <a href="/Booking" class="btn btn--primary">Записаться на приём</a>
+    </div>
+</section>
+
+@* ============ ПОПУЛЯРНЫЕ УСЛУГИ ============ *@
+<section class="section popular reveal">
+    <div class="container">
+        <h2 class="section__title">Популярные услуги</h2>
+        <div class="cards">
+            @foreach (var s in Model.PopularServices)
+            {
+                <article class="card">
+                    <h3 class="card__title">@s.Name</h3>
+                    <p class="card__text">@s.Description</p>
+                    <p class="card__price">от @s.Price.ToString("N0") ₽</p>
+                    <a href="/Booking?serviceId=@s.Id" class="btn btn--primary btn--sm">Записаться</a>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@* ============ НОВОСТИ ============ *@
+<section class="section news reveal">
+    <div class="container">
+        <h2 class="section__title">Новости</h2>
+        <div class="news-list">
+            @foreach (var n in Model.LatestNews)
+            {
+                <article class="news-item">
+                    <time class="news-item__date" datetime="@n.PublishedAt.ToString("s")">
+                        @n.PublishedAt.ToString("dd.MM.yyyy")
+                    </time>
+                    <h3 class="news-item__title">@n.Title</h3>
+                    <p class="news-item__body">@n.Body</p>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@* ============ АКЦИИ ============ *@
+<section class="section promo reveal">
+    <div class="container">
+        <h2 class="section__title">Акции и специальные предложения</h2>
+        <div class="promo-grid">
+            <div class="promo-card">
+                <span class="promo-card__badge">-20%</span>
+                <h3 class="promo-card__title">Первичный приём терапевта</h3>
+                <p class="promo-card__text">Скидка 20% для новых пациентов до конца месяца.</p>
+            </div>
+            <div class="promo-card">
+                <span class="promo-card__badge">Подарок</span>
+                <h3 class="promo-card__title">Комплексное обследование</h3>
+                <p class="promo-card__text">Общий анализ крови в подарок при заказе чек-апа «Здоровье».</p>
+            </div>
+            <div class="promo-card">
+                <span class="promo-card__badge">-15%</span>
+                <h3 class="promo-card__title">Семейная запись</h3>
+                <p class="promo-card__text">Скидка 15% при записи двух и более членов семьи.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ============ КОНТАКТЫ ============ *@
+<section class="section contacts reveal" id="contacts">
+    <div class="container contacts__grid">
+        <div>
+            <h2 class="section__title">Контактная информация</h2>
+            <address class="contacts__address">
+                <p>г. Новосибирск, ул. Ленина, 25</p>
+                <p><a href="tel:+73832000000">+7 (383) 200-00-00</a></p>
+                <p><a href="mailto:info@akribis.ru">info@akribis.ru</a></p>
+            </address>
+            <div class="socials">
+                <a href="#" class="socials__link">ВКонтакте</a>
+                <a href="#" class="socials__link">Telegram</a>
+                <a href="#" class="socials__link">WhatsApp</a>
+            </div>
+        </div>
+        <div class="contacts__prices">
+            <h3 class="contacts__prices-title">Цены на приём врачей</h3>
+            <ul class="price-list">
+                <li><span>Терапевт</span><b>1 500 ₽</b></li>
+                <li><span>Кардиолог</span><b>2 400 ₽</b></li>
+                <li><span>Невролог</span><b>2 200 ₽</b></li>
+                <li><span>УЗИ</span><b>1 900 ₽</b></li>
+                <li><span>Общий анализ крови</span><b>650 ₽</b></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+@* ============ JS ============ *@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const items = document.querySelectorAll('.reveal');
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    io.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        items.forEach(el => io.observe(el));
+
+        document.querySelectorAll('.header__nav-link[href^="#"]').forEach(a => {
+            a.addEventListener('click', ev => {
+                const t = document.querySelector(a.getAttribute('href'));
+                if (t) { ev.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+    });
+</script>

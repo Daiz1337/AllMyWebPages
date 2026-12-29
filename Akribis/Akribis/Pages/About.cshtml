@@ -1,0 +1,69 @@
+﻿@page
+@model Akribis.Pages.AboutModel
+@{
+    ViewData["Title"] = "О нас";
+}
+
+<section class="page-hero reveal">
+    <div class="container">
+        <h1 class="page-hero__title">О клинике «Akribis»</h1>
+        <p class="page-hero__text">
+            Мы — команда врачей и специалистов, для которых медицина — это
+            не просто работа, а призвание. С 2010 года мы помогаем тысячам
+            пациентов возвращаться к здоровой жизни.
+        </p>
+    </div>
+</section>
+
+<section class="section reveal">
+    <div class="container">
+        <h2 class="section__title">Наши ценности</h2>
+        <div class="cards">
+            <article class="card">
+                <h3 class="card__title">Профессионализм</h3>
+                <p class="card__text">Врачи высшей категории, кандидаты и доктора медицинских наук.</p>
+            </article>
+            <article class="card">
+                <h3 class="card__title">Забота</h3>
+                <p class="card__text">Индивидуальный подход к каждому пациенту и внимание к деталям.</p>
+            </article>
+            <article class="card">
+                <h3 class="card__title">Технологии</h3>
+                <p class="card__text">Современное оборудование экспертного класса для точной диагностики.</p>
+            </article>
+            <article class="card">
+                <h3 class="card__title">Открытость</h3>
+                <p class="card__text">Прозрачные цены, честные рекомендации, никаких лишних назначений.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section reveal">
+    <div class="container">
+        <h2 class="section__title">История в цифрах</h2>
+        <div class="stats">
+            <div class="stats__item"><b>15+</b><span>лет на рынке</span></div>
+            <div class="stats__item"><b>40+</b><span>врачей</span></div>
+            <div class="stats__item"><b>120 000+</b><span>пациентов</span></div>
+            <div class="stats__item"><b>98%</b><span>довольных отзывов</span></div>
+        </div>
+    </div>
+</section>
+
+@* ============ JS: анимация появления блоков ============ *@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            const io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            io.observe(el);
+        });
+    });
+</script>

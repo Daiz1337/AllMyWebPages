@@ -1,0 +1,77 @@
+﻿@page
+@model Akribis.Pages.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<section class="auth reveal">
+    <div class="container auth__container">
+        <div class="auth__card">
+            <h1 class="auth__title">Вход в личный кабинет</h1>
+            <p class="auth__subtitle">Введите e-mail и пароль, чтобы продолжить</p>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert--error">@Model.ErrorMessage</div>
+            }
+
+            <form method="post" class="auth__form" id="loginForm" novalidate>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert--error"></div>
+
+                <div class="form-group">
+                    <label asp-for="Input.Email" class="form-label">E-mail</label>
+                    <input asp-for="Input.Email" class="form-input" placeholder="you@example.com" autocomplete="email" />
+                    <span asp-validation-for="Input.Email" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.Password" class="form-label">Пароль</label>
+                    <input asp-for="Input.Password" class="form-input" placeholder="Ваш пароль" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="form-error"></span>
+                </div>
+
+                <label class="form-check">
+                    <input asp-for="Input.RememberMe" type="checkbox" />
+                    <span>Запомнить меня</span>
+                </label>
+
+                <button type="submit" class="btn btn--primary auth__submit" id="submitBtn">
+                    Войти
+                </button>
+
+                <p class="auth__note">
+                    Нет аккаунта? <a href="/Register" class="auth__link">Зарегистрироваться</a>
+                </p>
+            </form>
+        </div>
+
+        <aside class="auth__info">
+            <h2 class="auth__info-title">Личный кабинет Akribis</h2>
+            <ul class="auth__benefits">
+                <li>Запись к врачу в один клик</li>
+                <li>История приёмов и анализов</li>
+                <li>Напоминания и персональные акции</li>
+                <li>Управление своими данными</li>
+            </ul>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@* ============ JS ДОПОЛНЕНИЕ К ФОРМЕ ВХОДА ============ *@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('loginForm');
+        const btn  = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function () {
+            if (!form.checkValidity()) return;
+            btn.disabled = true;
+            btn.textContent = 'Входим…';
+        });
+    });
+</script>

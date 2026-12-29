@@ -1,0 +1,609 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Akribis — прототип (user flow)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #EAF4FB;
+            --screen: #FFFFFF;
+            --box: #C8CDD3;
+            --box-light: #E4E7EB;
+            --text: #5A6470;
+            --text-dark: #3A4048;
+            --line: #4FB6E8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Source Sans Pro',system-ui,sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 40px 30px;
+            min-height: 100vh;
+        }
+
+        /* ===== Контейнер со скроллом ===== */
+        .flow {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+            min-width: max-content;
+            padding: 20px 0;
+        }
+
+        /* ===== Экран ===== */
+        .screen {
+            position: relative;
+            width: 200px;
+            min-height: 480px;
+            background: var(--screen);
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.06);
+            padding: 14px 12px;
+            flex-shrink: 0;
+        }
+
+        /* Подпись экрана сверху */
+        .screen__label {
+            position: absolute;
+            top: -22px;
+            left: 0;
+            font-size: 11px;
+            color: var(--text);
+            opacity: .75;
+        }
+
+        /* Крестик в правом верхнем углу */
+        .screen__close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            opacity: .35;
+        }
+
+            .screen__close::before,
+            .screen__close::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 0;
+                width: 100%;
+                height: 1px;
+                background: var(--text);
+            }
+
+            .screen__close::before {
+                transform: rotate(45deg)
+            }
+
+            .screen__close::after {
+                transform: rotate(-45deg)
+            }
+
+        /* ===== Заголовок экрана ===== */
+        .screen__title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+            line-height: 1.3;
+            padding-right: 18px;
+        }
+
+        .screen__subtitle {
+            font-size: 11px;
+            color: var(--text);
+            opacity: .7;
+            margin-bottom: 14px;
+        }
+
+        /* ===== Вкладки (пилюли) ===== */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 4px 8px;
+            background: var(--box-light);
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+            .tab.active {
+                background: var(--box)
+            }
+
+        /* ===== Плейсхолдеры ===== */
+        .box {
+            background: var(--box);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .box--light {
+            background: var(--box-light)
+        }
+
+        .box--title {
+            height: 12px;
+            width: 70%
+        }
+
+        .box--line {
+            height: 8px;
+            width: 100%
+        }
+
+            .box--line.short {
+                width: 60%
+            }
+
+            .box--line.mid {
+                width: 80%
+            }
+
+        /* Заголовок группы */
+        .group-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 14px 0 6px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        /* Сетка карточек 2x2 / 2x3 */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+            .grid-2 .box {
+                height: 34px;
+                margin: 0
+            }
+
+        /* Карточка-услуга (крупная) */
+        .tile {
+            background: var(--box);
+            border-radius: 5px;
+            padding: 8px;
+            margin-bottom: 6px;
+        }
+
+        .tile__line {
+            height: 6px;
+            background: rgba(255,255,255,.55);
+            border-radius: 3px;
+            margin-bottom: 4px;
+        }
+
+            .tile__line.short {
+                width: 60%
+            }
+
+        /* Кнопка */
+        .btn-block {
+            height: 26px;
+            background: var(--box);
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        /* Форма */
+        .form-field {
+            margin-bottom: 8px;
+        }
+
+        .form-label {
+            font-size: 9px;
+            color: var(--text);
+            margin-bottom: 3px;
+            opacity: .7;
+        }
+
+        .form-input {
+            height: 20px;
+            background: var(--box-light);
+            border-radius: 4px;
+        }
+
+            .form-input.select::after {
+                content: "▾";
+                float: right;
+                margin-right: 6px;
+                line-height: 20px;
+                font-size: 9px;
+                color: var(--text);
+            }
+
+        /* Фильтр: слайдер */
+        .slider {
+            position: relative;
+            height: 4px;
+            background: var(--box-light);
+            border-radius: 2px;
+            margin: 14px 0 8px;
+        }
+
+            .slider::after {
+                content: "";
+                position: absolute;
+                top: -3px;
+                left: 45%;
+                width: 10px;
+                height: 10px;
+                background: var(--text-dark);
+                border-radius: 50%;
+            }
+
+        /* Карточка врача (крупная) */
+        .card-doctor {
+            background: var(--box-light);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .card-doctor__avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--box);
+            border-radius: 50%;
+            margin-bottom: 8px;
+        }
+
+        /* Таблица */
+        .table-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid var(--box-light);
+            font-size: 9px;
+        }
+
+            .table-row:last-child {
+                border-bottom: none
+            }
+
+            .table-row span:last-child {
+                font-weight: 700;
+                color: var(--text-dark)
+            }
+
+        /* Кнопка успеха */
+        .success-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            gap: 14px;
+        }
+
+        .success-box__icon {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--box);
+            border-radius: 50%;
+            position: relative;
+        }
+
+            .success-box__icon::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 16px;
+                height: 8px;
+                border-left: 2px solid var(--box);
+                border-bottom: 2px solid var(--box);
+                transform: translate(-50%,-60%) rotate(-45deg);
+            }
+
+        .success-box__text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* ===== Стрелки ===== */
+        .arrow {
+            align-self: center;
+            width: 60px;
+            height: 40px;
+            flex-shrink: 0;
+            position: relative;
+            margin-top: 200px;
+        }
+
+        /* ===== Скроллбар ===== */
+        ::-webkit-scrollbar {
+            height: 10px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #B5C9D9;
+            border-radius: 5px
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flow" id="flow">
+
+        <!-- ========== ЭКРАН 1: ГЛАВНАЯ ========== -->
+        <div class="screen">
+            <span class="screen__label">start</span>
+            <span class="screen__close"></span>
+            <div class="screen__title">Привет, Акрибис!</div>
+            <div class="screen__subtitle">Выберите услугу или врача</div>
+
+            <div class="tabs">
+                <span class="tab active">Главная</span>
+                <span class="tab">Услуги</span>
+                <span class="tab">Врачи</span>
+            </div>
+
+            <div class="group-title">Популярные услуги</div>
+            <div class="tile">
+                <div class="tile__line"></div>
+                <div class="tile__line short"></div>
+            </div>
+            <div class="tile">
+                <div class="tile__line"></div>
+                <div class="tile__line short"></div>
+            </div>
+
+            <div class="group-title">Новости клиники</div>
+            <div class="box box--light" style="height:26px"></div>
+            <div class="box box--light" style="height:26px"></div>
+
+            <div class="group-title">Акции</div>
+            <div class="tile">
+                <div class="tile__line"></div>
+                <div class="tile__line short"></div>
+            </div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 2: СПИСОК УСЛУГ ========== -->
+        <div class="screen">
+            <span class="screen__label">services</span>
+            <span class="screen__close"></span>
+            <div class="screen__title">Привет, Акрибис!</div>
+            <div class="screen__subtitle">Выберите свою услугу</div>
+
+            <div class="tabs">
+                <span class="tab active">Услуги</span>
+                <span class="tab">Врачи</span>
+            </div>
+
+            <div class="group-title">Поиск</div>
+            <div class="form-input" style="margin-bottom:6px"></div>
+
+            <div class="group-title">Категории</div>
+            <div class="tabs">
+                <span class="tab">Терапия</span>
+                <span class="tab">УЗИ</span>
+                <span class="tab">Анализы</span>
+            </div>
+
+            <div class="grid-2">
+                <div class="box"></div>
+                <div class="box"></div>
+                <div class="box"></div>
+                <div class="box"></div>
+                <div class="box"></div>
+                <div class="box"></div>
+            </div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 3: ВРАЧИ ========== -->
+        <div class="screen">
+            <span class="screen__label">doctors</span>
+            <span class="screen__close"></span>
+            <div class="screen__title">Врачи по услуге</div>
+            <div class="screen__subtitle">«Терапевт»</div>
+
+            <div class="tabs">
+                <span class="tab">Услуги</span>
+                <span class="tab active">Врачи</span>
+            </div>
+
+            <div class="grid-2">
+                <div class="box"></div>
+                <div class="box"></div>
+            </div>
+            <div class="grid-2">
+                <div class="box"></div>
+                <div class="box"></div>
+            </div>
+            <div class="grid-2">
+                <div class="box"></div>
+                <div class="box"></div>
+            </div>
+
+            <div class="box box--line" style="margin-top:14px"></div>
+            <div class="box box--line short"></div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 4: ФИЛЬТР ========== -->
+        <div class="screen">
+            <span class="screen__label">filter</span>
+            <span class="screen__close"></span>
+            <div class="screen__title">Фильтр</div>
+            <div class="screen__subtitle">Настройте параметры поиска</div>
+
+            <div class="group-title">Специальность</div>
+            <div class="form-input select" style="margin-bottom:6px"></div>
+            <div class="form-input select" style="margin-bottom:6px"></div>
+
+            <div class="group-title">Стаж</div>
+            <div class="tabs">
+                <span class="tab">3+</span>
+                <span class="tab active">5+</span>
+                <span class="tab">10+</span>
+                <span class="tab">15+</span>
+            </div>
+
+            <div class="group-title">Цена приёма</div>
+            <div class="slider"></div>
+            <div style="display:flex;justify-content:space-between;font-size:8px;opacity:.6">
+                <span>1 000 ₽</span><span>5 000 ₽</span>
+            </div>
+
+            <div class="group-title">Категория</div>
+            <div class="grid-2">
+                <div class="box" style="height:20px"></div>
+                <div class="box" style="height:20px"></div>
+                <div class="box" style="height:20px"></div>
+                <div class="box" style="height:20px"></div>
+            </div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 5: КАРТОЧКА ВРАЧА ========== -->
+        <div class="screen">
+            <span class="screen__label">doctor card</span>
+            <span class="screen__close"></span>
+            <div class="grid-2" style="margin-bottom:10px">
+                <div class="box" style="height:70px;grid-column:span 2"></div>
+            </div>
+
+            <div class="screen__title">Иванова А. П.</div>
+            <div class="screen__subtitle">Терапевт · высшая категория</div>
+
+            <div class="group-title">Характеристики</div>
+            <div class="box box--line"></div>
+            <div class="box box--line short"></div>
+
+            <div class="group-title">О враче</div>
+            <div class="box box--line"></div>
+            <div class="box box--line"></div>
+            <div class="box box--line short"></div>
+
+            <div class="group-title">Стоимость</div>
+            <div class="table-row"><span>Приём</span><span>1 500 ₽</span></div>
+            <div class="table-row"><span>Повторный</span><span>1 200 ₽</span></div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 6: ПОДТВЕРЖДЕНИЕ ========== -->
+        <div class="screen">
+            <span class="screen__label">confirm</span>
+            <span class="screen__close"></span>
+            <div class="screen__title">Подтверждение</div>
+            <div class="screen__subtitle">Проверьте детали записи</div>
+
+            <div class="card-doctor">
+                <div class="card-doctor__avatar"></div>
+                <div class="box box--line light"></div>
+                <div class="box box--line short light"></div>
+            </div>
+
+            <div class="group-title">Детали записи</div>
+            <div class="table-row"><span>Услуга</span><span>Приём</span></div>
+            <div class="table-row"><span>Дата</span><span>20 сент.</span></div>
+            <div class="table-row"><span>Время</span><span>14:30</span></div>
+            <div class="table-row"><span>Врач</span><span>Иванова А.</span></div>
+            <div class="table-row"><span>Стоимость</span><span>1 500 ₽</span></div>
+
+            <div class="btn-block"></div>
+        </div>
+
+        <svg class="arrow" viewBox="0 0 60 40">
+            <path d="M0,20 C20,20 40,20 55,20" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+            <path d="M50,15 L57,20 L50,25" stroke="#4FB6E8" stroke-width="1.5" fill="none" />
+        </svg>
+
+        <!-- ========== ЭКРАН 7: УСПЕХ ========== -->
+        <div class="screen">
+            <span class="screen__label">success</span>
+            <span class="screen__close"></span>
+
+            <div class="success-box">
+                <div class="success-box__icon"></div>
+                <div class="success-box__text">Успешно!</div>
+                <div class="box box--line" style="width:70%"></div>
+                <div class="box box--line short" style="width:50%"></div>
+            </div>
+
+            <div class="btn-block"></div>
+        </div>
+
+    </div>
+
+    <script>// Наклонный поток: подъём на скролле колёсиком
+document.addEventListener('wheel', function (e) {
+    if (e.shiftKey) {
+        window.scrollBy({ left: e.deltaY, behavior: 'smooth' });
+        e.preventDefault();
+    }
+}, { passive: false });
+
+// Подсветка стрелок при наведении на экран
+document.querySelectorAll('.screen').forEach(function (s) {
+    s.addEventListener('mouseenter', function () {
+        s.style.transform = 'translateY(-4px)';
+        s.style.transition = 'transform .25s ease';
+    });
+    s.addEventListener('mouseleave', function () {
+        s.style.transform = 'none';
+    });
+});</script>
+
+</body>
+</html>
