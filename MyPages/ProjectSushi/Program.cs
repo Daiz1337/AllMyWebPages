@@ -4,7 +4,7 @@ using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = "server=localhost;database=sushi_db;user=root;password=MySQL_password!1337;"; // MySQL
+var connectionString = "CONECT_HERE;"; // MySQL
 
 builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
