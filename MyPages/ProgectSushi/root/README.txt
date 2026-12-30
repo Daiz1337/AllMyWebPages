@@ -1,0 +1,1 @@
+"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqldump.exe" -u root -p sushi_db > sushi_backup.sql
